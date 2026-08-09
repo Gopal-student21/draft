@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>draft — page designer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand">draft<span class="brand-dot">.</span></div>
+  <div class="top-group">
+    <select id="project-select" title="Project"></select>
+    <button id="new-project" class="btn ghost sm" title="New project">+ New</button>
+  </div>
+  <div class="top-group page-group">
+    <select id="page-select" title="Page"></select>
+    <button id="add-page" class="btn ghost sm" title="Add page">+ Page</button>
+  </div>
+  <div class="spacer"></div>
+  <button id="tokens-btn" class="btn ghost sm">Tokens</button>
+  <span id="save-state" class="save-state"></span>
+  <div class="top-group">
+    <button id="export-html" class="btn ghost sm">HTML</button>
+    <button id="export-png" class="btn ghost sm">PNG</button>
+    <button id="export-pdf" class="btn ghost sm">PDF</button>
+    <button id="export-mp4" class="btn ghost sm">MP4</button>
+    <button id="export-gif" class="btn ghost sm">GIF</button>
+  </div>
+</header>
+
+<div id="app">
+  <aside id="left">
+    <div class="panel-title">Blocks</div>
+    <div id="block-library"></div>
+  </aside>
+
+  <main id="canvas">
+    <iframe id="preview" title="preview"></iframe>
+  </main>
+
+  <aside id="right">
+    <div id="inspector-empty" class="inspector-empty">Select a block<br>to edit it</div>
+    <div id="inspector" hidden>
+      <div id="inspector-head">
+        <span id="block-type-label"></span>
+        <span class="spacer"></span>
+        <button id="block-up" class="btn ghost sm" title="Move up">↑</button>
+        <button id="block-down" class="btn ghost sm" title="Move down">↓</button>
+        <button id="block-delete" class="btn danger sm" title="Delete">✕</button>
+      </div>
+      <nav id="tabs">
+        <button class="tab active" data-tab="content">Content</button>
+        <button class="tab" data-tab="style">Style</button>
+        <button class="tab" data-tab="animation">Animation</button>
+        <button class="tab" data-tab="three">3D</button>
+      </nav>
+      <div id="tab-content" class="tab-body"></div>
+    </div>
+  </aside>
+</div>
+
+<div id="tokens-modal" class="modal" hidden>
+  <div class="modal-card">
+    <h3>Design tokens</h3>
+    <p class="muted">Change once, re-theme the whole page.</p>
+    <div id="tokens-fields" class="tokens-grid"></div>
+    <div class="modal-actions">
+      <button id="tokens-close" class="btn">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

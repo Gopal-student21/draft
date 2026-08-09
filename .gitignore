@@ -1,0 +1,8 @@
+/bin/
+/dist/
+*.exe
+*.mp4
+*.gif
+*.png
+*.pdf
+draft-export/
