@@ -46,6 +46,9 @@ func (s *Store) Root() string { return s.root }
 // projectDir is the on-disk folder for a project.
 func (s *Store) projectDir(name string) string { return filepath.Join(s.root, safe(name)) }
 
+// Safe returns the filesystem-safe, lowercase form of a project name.
+func Safe(name string) string { return safe(name) }
+
 // safe makes a name filesystem-safe and lowercase.
 func safe(name string) string {
 	name = strings.ToLower(strings.TrimSpace(name))
@@ -61,12 +64,17 @@ func safe(name string) string {
 	return b.String()
 }
 
-// Create makes a new project (with starter page) and persists it.
+// Create makes a new project (with starter page) and persists it. It errors
+// if a project with the same name already exists (so an editor "get started"
+// can fall back to opening the existing one instead of overwriting it).
 func (s *Store) Create(name string) (*design.Project, error) {
 	if safe(name) == "" {
 		return nil, fmt.Errorf("project name %q is not usable", name)
 	}
 	dir := s.projectDir(name)
+	if _, err := os.Stat(filepath.Join(dir, "project.json")); err == nil {
+		return nil, fmt.Errorf("project %q already exists", safe(name))
+	}
 	if err := os.MkdirAll(filepath.Join(dir, "assets"), 0o755); err != nil {
 		return nil, err
 	}

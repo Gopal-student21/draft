@@ -6,3 +6,5 @@
 *.png
 *.pdf
 draft-export/
+!docs/images/*.png
+!docs/images/*.gif

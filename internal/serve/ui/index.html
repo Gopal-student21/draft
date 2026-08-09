@@ -29,7 +29,22 @@
   </div>
 </header>
 
-<div id="app">
+<div id="welcome">
+  <div class="welcome-card">
+    <div class="welcome-logo">draft<span>.</span></div>
+    <h1>Design your website page.</h1>
+    <p class="welcome-sub">Assemble pages from blocks, animate every section, drop in 3D scenes — then export clean HTML/CSS or a preview.</p>
+    <div class="welcome-form">
+      <input id="welcome-name" type="text" value="my-site" spellcheck="false" placeholder="Project name">
+      <button id="welcome-start" class="btn big">Get started</button>
+    </div>
+    <div id="welcome-projects" class="welcome-projects" hidden>
+      <div class="welcome-projects-label">Open a project</div>
+    </div>
+  </div>
+</div>
+
+<div id="app" hidden>
   <aside id="left">
     <div class="panel-title">Blocks</div>
     <div id="block-library"></div>

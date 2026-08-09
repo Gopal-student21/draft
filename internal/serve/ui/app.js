@@ -53,6 +53,7 @@ async function init() {
   state.presets = meta.presets;
   await loadProjects();
   document.addEventListener('keydown', onKey);
+  wireWelcome();
 }
 
 async function loadProjects() {
@@ -66,7 +67,11 @@ async function loadProjects() {
     o.textContent = p.name;
     sel.appendChild(o);
   });
-  if (state.projects.length) await selectProject(sel.value);
+  if (state.projects.length) {
+    await selectProject(sel.value);
+  } else {
+    showWelcome();
+  }
 }
 
 async function selectProject(name) {
@@ -76,7 +81,78 @@ async function selectProject(name) {
   state.doc = await api('/api/projects/' + encodeURIComponent(name));
   $('#project-select').value = name;
   const pages = state.doc.pages || [];
+  hideWelcome();
   await selectPage(pages[0] ? pages[0].id : null, true);
+}
+
+/* ---------- welcome / get started ---------- */
+
+function showWelcome() {
+  state.name = null;
+  $('#app').hidden = true;
+  const box = $('#welcome-projects');
+  box.innerHTML = '<div class="welcome-projects-label">Open a project</div>';
+  box.hidden = state.projects.length === 0;
+  state.projects.forEach((p) => {
+    const chip = document.createElement('button');
+    chip.className = 'project-chip';
+    chip.innerHTML = '<span class="chip-name"></span>';
+    chip.querySelector('.chip-name').textContent = p.name;
+    chip.onclick = (e) => {
+      if (e.target.classList.contains('chip-x')) return;
+      $('#project-select').value = p.name;
+      selectProject(p.name);
+    };
+    const x = document.createElement('span');
+    x.className = 'chip-x';
+    x.textContent = '✕';
+    x.onclick = async (ev) => {
+      ev.stopPropagation();
+      await api('/api/projects/' + encodeURIComponent(p.name), { method: 'DELETE' });
+      await loadProjects();
+    };
+    chip.appendChild(x);
+    box.appendChild(chip);
+  });
+  $('#welcome').hidden = false;
+  $('#welcome-start').disabled = false;
+}
+
+function hideWelcome() {
+  $('#welcome').hidden = true;
+  $('#app').hidden = false;
+}
+
+function wireWelcome() {
+  const input = $('#welcome-name');
+  const start = $('#welcome-start');
+  async function getStarted() {
+    const name = (input.value || 'my-site').trim();
+    if (!name) { input.focus(); return; }
+    start.disabled = true;
+    try {
+      const res = await fetch('/api/projects', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        $('#project-select').value = data.name || name;
+        await selectProject(data.name || name);
+      } else if (res.ok) {
+        await loadProjects();
+      } else {
+        toast(data.error || 'could not create project');
+        start.disabled = false;
+      }
+    } catch (err) {
+      toast('could not create project: ' + err.message);
+      start.disabled = false;
+    }
+  }
+  start.onclick = getStarted;
+  input.onkeydown = (e) => { if (e.key === 'Enter') getStarted(); };
 }
 
 function selectPage(id, skipSave) {
@@ -160,6 +236,7 @@ function undo() {
 }
 
 function onKey(e) {
+  if (!state.doc) return;
   if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
     e.preventDefault();
     undo();
@@ -796,17 +873,7 @@ function exportAs(fmt) {
 
 function wire() {
   $('#project-select').onchange = (e) => selectProject(e.target.value);
-  $('#new-project').onclick = async () => {
-    const name = prompt('Project name');
-    if (!name) return;
-    try {
-      await api('/api/projects', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name }) });
-      await loadProjects();
-      toast('project created');
-    } catch (e) {
-      toast(e.message, 3000);
-    }
-  };
+  $('#new-project').onclick = () => { state.projects = state.projects || []; showWelcome(); };
   $('#page-select').onchange = (e) => selectPage(e.target.value);
   $('#add-page').onclick = addPage;
   $('#tokens-btn').onclick = () => {

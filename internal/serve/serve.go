@@ -95,6 +95,10 @@ func (s *Server) handleProjects(w http.ResponseWriter, r *http.Request) {
 		}
 		p, err := s.st.Create(req.Name)
 		if err != nil {
+			if strings.Contains(err.Error(), "already exists") {
+				writeJSON(w, 409, map[string]any{"name": store.Safe(req.Name), "error": err.Error()})
+				return
+			}
 			writeErr(w, 400, err.Error())
 			return
 		}
